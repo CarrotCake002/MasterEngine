@@ -3,15 +3,29 @@
 
 bool D3D12Module::init()
 {
-	// debug functions
+	enableDebugLayer();
+	initDevice();
+	initCommands();
+	initSwapChain();
+	initDescriptorHeap();
+	initRtvHandle();
+	initFence();
+	initImgui();
+
+	commandList->Close();
+	return true;
+}
+
+void D3D12Module::enableDebugLayer(void) {
 #if defined(_DEBUG)
 	D3D12GetDebugInterface(IID_PPV_ARGS(&debugInterface));
 	debugInterface->EnableDebugLayer();
 
 	CreateDXGIFactory2(DXGI_CREATE_FACTORY_DEBUG, IID_PPV_ARGS(&factory));
 #endif
+}
 
-	// init device
+void D3D12Module::initDevice(void) {
 	factory->EnumAdapterByGpuPreference(0, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, IID_PPV_ARGS(&adapter));
 	D3D12CreateDevice(adapter.Get(), D3D_FEATURE_LEVEL_12_0, IID_PPV_ARGS(&device));
 
@@ -24,27 +38,30 @@ bool D3D12Module::init()
 #else
 	CreateDXGIFactory2(0, IID_PPV_ARGS(&factory));
 #endif
+}
 
+void D3D12Module::initCommands(void) {
 	// command list for GPU
 	for (int i = 0; i < BUFFER_COUNT; ++i) {
 		device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&commandAllocator[i]));
 	}
 	device->CreateCommandList1(0, D3D12_COMMAND_LIST_TYPE_DIRECT, D3D12_COMMAND_LIST_FLAG_NONE, IID_PPV_ARGS(&commandList));
 
-    // command queue
+	// command queue
 	D3D12_COMMAND_QUEUE_DESC cmdQueueDesc = {};
 	cmdQueueDesc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
 	cmdQueueDesc.Priority = D3D12_COMMAND_QUEUE_PRIORITY_NORMAL;
 	cmdQueueDesc.Flags = D3D12_COMMAND_QUEUE_FLAG_NONE;
 
 	device->CreateCommandQueue(&cmdQueueDesc, IID_PPV_ARGS(&commandQueue));
+}
 
+void D3D12Module::initSwapChain(void) {
 	RECT rect;
 	GetWindowRect(hWnd, &rect);
 	UINT windowWidth = rect.right - rect.left;
 	UINT windowHeight = rect.bottom - rect.top;
 
-	// init swap chain
 	DXGI_SWAP_CHAIN_DESC1 swapChainDesc = {};
 	swapChainDesc.Width = windowWidth;
 	swapChainDesc.Height = windowHeight;
@@ -61,16 +78,18 @@ bool D3D12Module::init()
 	ComPtr<IDXGISwapChain1> swapChain1;
 	factory->CreateSwapChainForHwnd(commandQueue.Get(), hWnd, &swapChainDesc, nullptr, nullptr, &swapChain1);
 	swapChain1.As(&swapChain);
-	
-	// Descriptor Heap
+}
+
+void D3D12Module::initDescriptorHeap(void) {
 	D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc = {};
 	descriptorHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
 	descriptorHeapDesc.NumDescriptors = BUFFER_COUNT;
 	descriptorHeapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
 
 	device->CreateDescriptorHeap(&descriptorHeapDesc, IID_PPV_ARGS(&descriptorHeap));
+}
 
-	// rtvHandle
+void D3D12Module::initRtvHandle(void) {
 	CD3DX12_CPU_DESCRIPTOR_HANDLE rtvHandle(descriptorHeap->GetCPUDescriptorHandleForHeapStart());
 	UINT rtvSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 
@@ -79,25 +98,20 @@ bool D3D12Module::init()
 		device->CreateRenderTargetView(buffers[i].Get(), nullptr, rtvHandle);
 		rtvHandle.Offset(1, rtvSize);
 	}
+}
 
-	/* FENCE CREATION */
+void D3D12Module::initFence(void) {
 	device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&fence));
 	fenceEvent = CreateEvent(nullptr, FALSE, FALSE, nullptr);
-	
+
 	commandList->Reset(commandAllocator[0].Get(), nullptr);
+}
 
-	/* RESOURCE CREATION */ // PENDING TO MOVE INTO A CREATE_UPLOAD_BUFFER() FUNCTION
-	UINT bufferSize = VERTEX_SIZE * sizeof(Vertex);
-	CreateUploadBuffer(vertices, bufferSize);
-	
-	commandList->Close();
-
-	/* IMGUI INIT */
+void D3D12Module::initImgui(void) {
 	imgui = std::make_unique<ImGuiPass>(device.Get(), hWnd);
 	ID3D12CommandList* lists[] = { commandList.Get() };
 	commandQueue->ExecuteCommandLists(1, lists);
 	WaitForGPU();
-	return true;
 }
 
 void D3D12Module::update() {

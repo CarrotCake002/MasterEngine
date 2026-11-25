@@ -16,7 +16,19 @@ public:
 	D3D12Module(HWND hWnd) : hWnd(hWnd) {};
 	~D3D12Module() = default;
 
+	// init
 	bool init(void);
+	void initDevice(void);
+	void initCommands(void);
+	void initSwapChain(void);
+	void initDescriptorHeap(void);
+	void initRtvHandle(void);
+	void initFence(void);
+	void initImgui(void);
+
+	// Debug
+	void enableDebugLayer(void);
+
 	void update(void);
 	bool cleanUp(void);
 
