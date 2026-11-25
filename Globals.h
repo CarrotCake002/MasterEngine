@@ -13,6 +13,7 @@
 
 #include <windows.h>
 #include <memory>
+#include <filesystem>
 #include <wrl.h>
 #include <d3d12.h>
 #include "d3dx12.h"
@@ -31,6 +32,10 @@ using namespace DirectX;
 using namespace DirectX::SimpleMath;
 using Microsoft::WRL::ComPtr;
 
+#include "json_utils.h"
+
+using namespace json11;
+
 #define LOG(format, ...) log(__FILE__, __LINE__, format, __VA_ARGS__);
 void log(const char file[], int line, const char* format, ...);
 
@@ -38,11 +43,22 @@ void log(const char file[], int line, const char* format, ...);
 
 #include "debug_draw.hpp"
 inline const ddVec3& ddConvert(const Vector3& v) { return reinterpret_cast<const ddVec3&>(v); }
+inline const ddVec3* ddConvert(const Vector3* v) { return reinterpret_cast<const ddVec3*>(v); }
 inline const ddMat4x4& ddConvert(const Matrix& m) { return reinterpret_cast<const ddMat4x4&>(m); }
 
 inline size_t alignUp(size_t value, size_t alignment)
 {
     return (value + alignment - 1) & ~(alignment - 1);
+}
+
+inline UINT alignUp(UINT value, UINT alignment)
+{
+    return (value + alignment - 1) & ~(alignment - 1);
+}
+
+inline UINT getDivisedSize(UINT size, UINT divisor)
+{
+    return (size + divisor - 1) / divisor;
 }
 
 #if USE_PIX
