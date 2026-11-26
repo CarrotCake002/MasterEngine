@@ -1,7 +1,7 @@
 #include "Globals.h"
 #include "Application.h"
 #include "ModuleInput.h"
-#include "D3D12Module.h"
+#include "ModuleD3D12.h"
 
 
 Application::Application(int argc, wchar_t** argv, void* hWnd)
@@ -9,7 +9,7 @@ Application::Application(int argc, wchar_t** argv, void* hWnd)
     //D3D12Module *d3d12module = ;
 
 
-    modules.push_back(new D3D12Module((HWND)hWnd));
+    modules.push_back(d3d12 = new ModuleD3D12((HWND)hWnd));
     modules.push_back(new ModuleInput((HWND)hWnd));
 }
 
