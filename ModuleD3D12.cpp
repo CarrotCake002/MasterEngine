@@ -2,7 +2,9 @@
 #include "ModuleD3D12.h"
 
 #include "Application.h"
+#include "ModuleSamplers.h"
 #include "ModuleCamera.h"
+#include "ModuleShaderDescriptors.h"
 
 #include "d3dx12.h"
 
@@ -424,7 +426,8 @@ ID3D12GraphicsCommandList* ModuleD3D12::beginFrameRender()
 {
     commandList->Reset(getCommandAllocator(), nullptr);
 
-    // deferred: descriptor/sampler heaps land in the texture_sampling branch
+    ID3D12DescriptorHeap* descriptorHeaps[] = { app->getShaderDescriptors()->getHeap(), app->getSamplers()->getHeap()};
+    commandList->SetDescriptorHeaps(2, descriptorHeaps);
 
     return commandList.Get();
 }
@@ -463,8 +466,9 @@ void ModuleD3D12::endFrameRender()
 void ModuleD3D12::resetCommandList(ID3D12GraphicsCommandList* commandList)
 {
     commandList->Reset(getCommandAllocator(), nullptr);
+    ID3D12DescriptorHeap* descriptorHeaps[] = { app->getShaderDescriptors()->getHeap(), app->getSamplers()->getHeap() };
+    commandList->SetDescriptorHeaps(2, descriptorHeaps);
 
-    // deferred: descriptor/sampler heaps land in the texture_sampling branch
 }
 
 void ModuleD3D12::executeCommandList(ID3D12GraphicsCommandList* commandList)

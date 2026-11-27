@@ -2,6 +2,7 @@
 #include "ImGuiPass.h"
 
 #include "Application.h"
+#include "ModuleShaderDescriptors.h"
 
 #include "imgui.h"
 #include "backends/imgui_impl_win32.h"
