@@ -70,8 +70,4 @@ public:
 
 
     Matrix getPerspectiveProj(float aspect) const;
-    void getFrustumPlanes(Vector4 planes[6], float aspect, bool normalize) const;
-    void getFrustumCorners(Vector3 corners[8], float aspect) const;
-
-    static void getFrustumCorners(Vector3 corners[8], const Matrix& proj, const Matrix& invView, bool perspectiveProj);
 };

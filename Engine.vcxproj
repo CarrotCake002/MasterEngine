@@ -285,7 +285,9 @@
     </ClCompile>
     <ClCompile Include="ImGuiModule.cpp" />
     <ClCompile Include="ImGuiPass.cpp" />
+    <ClCompile Include="json11.cpp" />
     <ClCompile Include="Keyboard.cpp" />
+    <ClCompile Include="ModuleCamera.cpp" />
     <ClCompile Include="ModuleD3D12.cpp" />
     <ClCompile Include="ModuleInput.cpp" />
     <ClCompile Include="ModuleResources.cpp" />

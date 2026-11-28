@@ -8,6 +8,7 @@
 
 class Module;
 class ModuleD3D12;
+class ModuleCamera;
 class ModuleResources;
 class ModuleShaderDescriptors;
 class ModuleSamplers;
@@ -32,6 +33,7 @@ public:
     bool                        setPaused(bool p) { paused = p; return paused; }
 
     ModuleD3D12*                getD3D12() { return d3d12; }
+    ModuleCamera*               getCamera() { return camera; }
     ModuleResources*            getResources() { return resources; }
     ModuleShaderDescriptors*    getShaderDescriptors() { return shaderDescriptors; }
     ModuleSamplers*             getSamplers() { return samplers; }
@@ -43,6 +45,7 @@ private:
     std::vector<Module*> modules;
 
     ModuleD3D12* d3d12 = nullptr;
+    ModuleCamera* camera = nullptr;
     ModuleResources* resources = nullptr;
     ModuleShaderDescriptors* shaderDescriptors = nullptr;
     ModuleSamplers* samplers = nullptr;
