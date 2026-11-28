@@ -172,6 +172,9 @@
     <ClInclude Include="Application.h" />
     <ClInclude Include="Clock.h" />
     <ClInclude Include="D3D12Module.h" />
+    <ClInclude Include="BasicMaterial.h" />
+    <ClInclude Include="BasicMesh.h" />
+    <ClInclude Include="BasicModel.h" />
     <ClInclude Include="DebugDrawPass.h" />
     <ClInclude Include="DeferredFreeHandleManager.h" />
     <ClInclude Include="debug_draw.hpp" />
@@ -180,6 +183,7 @@
     <ClInclude Include="framework.h" />
     <ClInclude Include="GamePad.h" />
     <ClInclude Include="Globals.h" />
+    <ClInclude Include="gltf_utils.h" />
     <ClInclude Include="HandleManager.h" />
     <ClInclude Include="ImGuiModule.h" />
     <ClInclude Include="ImGuiPass.h" />
@@ -265,6 +269,9 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Application.cpp" />
+    <ClCompile Include="BasicMaterial.cpp" />
+    <ClCompile Include="BasicMesh.cpp" />
+    <ClCompile Include="BasicModel.cpp" />
     <ClCompile Include="D3D12Module.cpp" />
     <ClCompile Include="DebugDrawPass.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
