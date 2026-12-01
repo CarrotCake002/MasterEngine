@@ -300,7 +300,10 @@
     </ClCompile>
     <ClCompile Include="ImGuiModule.cpp" />
     <ClCompile Include="ImGuiPass.cpp" />
-    <ClCompile Include="json11.cpp" />
+    <ClCompile Include="json11.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="Keyboard.cpp" />
     <ClCompile Include="ModuleCamera.cpp" />
     <ClCompile Include="ModuleD3D12.cpp" />
