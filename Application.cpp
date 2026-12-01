@@ -6,19 +6,34 @@
 #include "ModuleResources.h"
 #include "ModuleShaderDescriptors.h"
 #include "ModuleSamplers.h"
+#include "Exercises/Exercise1.h"
+#include "Exercises/Exercise2.h"
+#include "Exercises/Exercise3.h"
+#include "Exercises/Exercise4.h"
+#include "Exercises/Exercise5.h"
 
 
 Application::Application(int argc, wchar_t** argv, void* hWnd)
 {
-    //D3D12Module *d3d12module = ;
-
-
     modules.push_back(d3d12 = new ModuleD3D12((HWND)hWnd));
     modules.push_back(new ModuleInput((HWND)hWnd));
     modules.push_back(camera = new ModuleCamera());
     modules.push_back(resources = new ModuleResources());
     modules.push_back(shaderDescriptors = new ModuleShaderDescriptors());
     modules.push_back(samplers = new ModuleSamplers());
+
+    int exercise = 1;
+    if (argc > 1 && argv[1] && argv[1][0] >= L'1' && argv[1][0] <= L'5')
+        exercise = argv[1][0] - L'0';
+
+    switch (exercise)
+    {
+    case 2: modules.push_back(new Exercise2); break;
+    case 3: modules.push_back(new Exercise3); break;
+    case 4: modules.push_back(new Exercise4); break;
+    case 5: modules.push_back(new Exercise5); break;
+    default: modules.push_back(new Exercise1); break;
+    }
 }
 
 Application::~Application()
