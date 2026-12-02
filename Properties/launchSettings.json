@@ -1,0 +1,29 @@
+{
+  "profiles": {
+    "Exercise 1 (clear)": {
+      "commandName": "Project",
+      "commandLineArgs": "1",
+      "workingDirectory": "$(ProjectDir)../Game"
+    },
+    "Exercise 2 (vertex buffer)": {
+      "commandName": "Project",
+      "commandLineArgs": "2",
+      "workingDirectory": "$(ProjectDir)../Game"
+    },
+    "Exercise 3 (depth + debug draw)": {
+      "commandName": "Project",
+      "commandLineArgs": "3",
+      "workingDirectory": "$(ProjectDir)../Game"
+    },
+    "Exercise 4 (texture sampling)": {
+      "commandName": "Project",
+      "commandLineArgs": "4",
+      "workingDirectory": "$(ProjectDir)../Game"
+    },
+    "Exercise 5 (geometry)": {
+      "commandName": "Project",
+      "commandLineArgs": "5",
+      "workingDirectory": "$(ProjectDir)../Game"
+    }
+  }
+}
