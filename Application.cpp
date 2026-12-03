@@ -11,6 +11,7 @@
 #include "Exercises/Exercise3.h"
 #include "Exercises/Exercise4.h"
 #include "Exercises/Exercise5.h"
+#include "TextureViewer.h"
 
 
 Application::Application(int argc, wchar_t** argv, void* hWnd)
@@ -22,17 +23,18 @@ Application::Application(int argc, wchar_t** argv, void* hWnd)
     modules.push_back(shaderDescriptors = new ModuleShaderDescriptors());
     modules.push_back(samplers = new ModuleSamplers());
 
-    int exercise = 1;
+    int exercise = 0; // 0 = TextureViewer (default)
     if (argc > 1 && argv[1] && argv[1][0] >= L'1' && argv[1][0] <= L'5')
         exercise = argv[1][0] - L'0';
 
     switch (exercise)
     {
+    case 1: modules.push_back(new Exercise1); break;
     case 2: modules.push_back(new Exercise2); break;
     case 3: modules.push_back(new Exercise3); break;
     case 4: modules.push_back(new Exercise4); break;
     case 5: modules.push_back(new Exercise5); break;
-    default: modules.push_back(new Exercise1); break;
+    default: modules.push_back(new TextureViewer); break;
     }
 }
 
