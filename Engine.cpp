@@ -11,6 +11,7 @@
 #include <shellapi.h>
 
 #include <dxgidebug.h>
+#include <cwchar>
 
 #include "Keyboard.h"
 #include "Mouse.h"
@@ -20,6 +21,7 @@
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 #define MAX_LOADSTRING 100
+#define AUTO_CLOSE_TIMER 1
 
 // Global Variables:
 HINSTANCE hInst;                                // current instance
@@ -27,6 +29,9 @@ WCHAR szTitle[MAX_LOADSTRING];                  // The title bar text
 WCHAR szWindowClass[MAX_LOADSTRING];            // the main window class name
 
 Application* app = nullptr;
+
+// Test hook: when set via --auto-close-seconds=N, the window closes itself after N seconds.
+static UINT g_autoCloseMs = 0;
 
 // Forward declarations of functions included in this code module:
 ATOM                MyRegisterClass(HINSTANCE hInstance);
@@ -43,7 +48,14 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     UNREFERENCED_PARAMETER(lpCmdLine);
 
     // TODO: Place code here.
-    
+
+    for (int i = 1; i < __argc; ++i)
+    {
+        const wchar_t* arg = __wargv[i];
+        if (arg && wcsncmp(arg, L"--auto-close-seconds=", 21) == 0)
+            g_autoCloseMs = (UINT)wcstol(arg + 21, nullptr, 10);
+    }
+
 
     // Initialize global strings
     LoadStringW(hInstance, IDS_APP_TITLE, szTitle, MAX_LOADSTRING);
@@ -146,6 +158,9 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
        return FALSE;
    }
 
+   if (g_autoCloseMs)
+       SetTimer(hWnd, AUTO_CLOSE_TIMER, g_autoCloseMs, nullptr);
+
    // Set the window to be the size of the monitor
    MONITORINFO monitor = {};
    monitor.cbSize = sizeof(monitor);
@@ -220,6 +235,10 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         break;
     case WM_DESTROY:
         PostQuitMessage(0);
+        break;
+    case WM_TIMER:
+        if (wParam == AUTO_CLOSE_TIMER)
+            PostQuitMessage(0);
         break;
     case WM_SIZE:
         if (wParam == SIZE_MINIMIZED) {
