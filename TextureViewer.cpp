@@ -78,10 +78,14 @@ void TextureViewer::render()
 {
     ImGui::SetNextWindowSize(ImVec2(300, 200), ImGuiCond_FirstUseEver);
     ImGui::Begin("Texture Viewer Options");
+    ImGui::Text("FPS: %.1f", app->getFPS());
     ImGui::Checkbox("Show grid", &showGrid);
     ImGui::Checkbox("Show axis", &showAxis);
     ImGui::Combo("Sampler", &sampler, "Linear/Wrap\0Point/Wrap\0Linear/Clamp\0Point/Clamp", ModuleSamplers::COUNT);
     ImGui::End();
+
+    ImGuiIO& io = ImGui::GetIO();
+    app->getCamera()->setEnable(!io.WantCaptureMouse);
 
     ModuleD3D12* d3d12  = app->getD3D12();
     ModuleCamera* camera = app->getCamera();
