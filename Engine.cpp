@@ -7,6 +7,7 @@
 #include "Engine.h"
 
 #include "Application.h"
+#include "ModuleD3D12.h"
 
 #include <shellapi.h>
 
@@ -165,13 +166,14 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
    if (g_autoCloseMs)
        g_autoCloseDeadline = GetTickCount64() + g_autoCloseMs;
 
-   // Set the window to be the size of the monitor
+   // Set the window to the size of the monitor. The resulting WM_SIZE resizes
+   // the swapchain to match so the projection aspect ratio stays correct.
    MONITORINFO monitor = {};
    monitor.cbSize = sizeof(monitor);
    GetMonitorInfo(MonitorFromWindow(hWnd, MONITOR_DEFAULTTONEAREST), &monitor);
    RECT rect = monitor.rcMonitor;
-   SetWindowPos(hWnd, nullptr, static_cast<int>(rect.left), static_cast<int>(rect.top), static_cast<int>(rect.left + rect.right), static_cast<int>(rect.top + rect.bottom), SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
-   SetWindowPos(hWnd, nullptr, static_cast<int>(rect.left), static_cast<int>(rect.top), static_cast<int>(rect.left + rect.right), static_cast<int>(rect.top + rect.bottom), 0);
+   SetWindowPos(hWnd, nullptr, static_cast<int>(rect.left), static_cast<int>(rect.top), static_cast<int>(rect.right - rect.left), static_cast<int>(rect.bottom - rect.top), SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+   SetWindowPos(hWnd, nullptr, static_cast<int>(rect.left), static_cast<int>(rect.top), static_cast<int>(rect.right - rect.left), static_cast<int>(rect.bottom - rect.top), 0);
 
    ShowWindow(hWnd, nCmdShow);
    UpdateWindow(hWnd);
@@ -243,11 +245,15 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         PostQuitMessage(0);
         break;
     case WM_SIZE:
-        if (wParam == SIZE_MINIMIZED) {
-            app->setPaused(true);
-        }
-        else {
-            app->setPaused(false);
+        if (app)
+        {
+            if (wParam == SIZE_MINIMIZED)
+                app->setPaused(true);
+            else
+            {
+                app->setPaused(false);
+                app->getD3D12()->resize();
+            }
         }
         break;
     case WM_SYSKEYDOWN:
