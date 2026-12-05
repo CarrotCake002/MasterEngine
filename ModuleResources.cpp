@@ -162,6 +162,15 @@ ComPtr<ID3D12Resource> ModuleResources::createTextureFromFile(const std::filesys
 
     if (ok)
     {
+        // Generate mipmaps when the source image does not provide them, so
+        // mipmap filtering works when a linear sampler is selected.
+        if (image.GetMetadata().mipLevels <= 1)
+        {
+            ScratchImage mipChain;
+            if (SUCCEEDED(GenerateMipMaps(image.GetImages()[0], TEX_FILTER_DEFAULT, 0, mipChain)))
+                image = std::move(mipChain);
+        }
+
         return createTextureFromImage(image, path.string().c_str());
     }
 
