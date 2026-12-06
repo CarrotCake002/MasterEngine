@@ -6,35 +6,46 @@
 
 #include "Mouse.h"
 #include "Keyboard.h"
-#include "GamePad.h"
 
-#include "json_utils.h"
+#include <algorithm>
+#include <cmath>
 
 namespace
 {
-    constexpr float getRotationSpeed() { return 25.0f; }
-    constexpr float getTranslationSpeed() { return 2.5f; } 
+    constexpr float kLookSensitivity = 0.003f; // radians per pixel
+    constexpr float kSpeed            = 5.0f;  // base movement speed (units/sec)
+    constexpr float kShiftMultiplier  = 2.5f;
+    constexpr float kZoomStep         = 1.0f;  // distance per wheel notch
+    constexpr float kMinDistance      = 0.5f;
+    constexpr float kMaxPitch         = 1.55334f; // ~89 degrees
 }
 
 bool ModuleCamera::init()
 {
     position = Vector3(0.0f, 0.0f, 10.0f);
-    rotation = Quaternion::CreateFromAxisAngle(Vector3(0.0f, 1.0f, 0.0f), XMConvertToRadians(0.0f));
+    target = Vector3::Zero;
+    yaw = 0.0f;      // forward() is (0,0,-1), looking toward the origin
+    pitch = 0.0f;
+    distance = 10.0f;
 
-    camera = Matrix::CreateFromQuaternion(rotation);
-    camera.Translation(position);
-
-    Quaternion invRot;
-    rotation.Inverse(invRot);
-
-    view = Matrix::CreateFromQuaternion(invRot);
-    view.Translation(-position);
-
-    view = Matrix::CreateLookAt(Vector3(0.0f, 0.0f, 10.0f), Vector3(0.0f, 0.0f, 0.0f), Vector3(0.0f, 1.0f, 0.0f));
+    updateView();
 
     lastMilis = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
 
     return true;
+}
+
+Vector3 ModuleCamera::forward() const
+{
+    const float cp = cosf(pitch);
+    return Vector3(sinf(yaw) * cp, sinf(pitch), -cosf(yaw) * cp);
+}
+
+void ModuleCamera::updateView()
+{
+    const Vector3 fwd = forward();
+    view = Matrix::CreateLookAt(position, position + fwd, Vector3::Up);
+    camera = view.Invert();
 }
 
 void ModuleCamera::update()
@@ -52,91 +63,75 @@ void ModuleCamera::update()
         if (enableInput)
         {
             Keyboard& keyboard = Keyboard::Get();
-            GamePad& pad = GamePad::Get();
-
             const Keyboard::State& keyState = keyboard.GetState();
-            GamePad::State padState = pad.GetState(0);
 
-            float elapsedSec = elapsedMilis * 0.001f;
+            const float dt = elapsedMilis * 0.001f;
+            const bool shift = keyState.LeftShift || keyState.RightShift;
+            const bool alt = keyState.LeftAlt || keyState.RightAlt;
 
-            Vector3 translate = Vector3::Zero;
-            Vector2 rotate = Vector2::Zero;
+            const float dx = float(mouseState.x - dragPosX);
+            const float dy = float(mouseState.y - dragPosY);
 
-            // Check game pad
-            if (padState.IsConnected())
+            const float speed = kSpeed * (shift ? kShiftMultiplier : 1.0f) * dt;
+
+            // FPS look + WASD movement while holding the right mouse button.
+            if (mouseState.rightButton)
             {
-                rotate.x = -padState.thumbSticks.rightX * elapsedSec;
-                rotate.y = -padState.thumbSticks.rightY * elapsedSec;
+                yaw += dx * kLookSensitivity;
+                pitch -= dy * kLookSensitivity;
+                pitch = (pitch < -kMaxPitch) ? -kMaxPitch : (pitch > kMaxPitch ? kMaxPitch : pitch);
 
-                translate.x = padState.thumbSticks.leftX * elapsedSec;
-                translate.z = -padState.thumbSticks.leftY * elapsedSec;
+                const Vector3 moveForward(sinf(yaw), 0.0f, -cosf(yaw));
+                const Vector3 moveRight(cosf(yaw), 0.0f, sinf(yaw));
 
-                if (padState.IsLeftTriggerPressed())
-                {
-                    translate.y = 0.25f * elapsedSec;
-                }
-                else if (padState.IsRightTriggerPressed())
-                {
-                    translate.y -= 0.25f * elapsedSec;
-                }
+                Vector3 translate = Vector3::Zero;
+                if (keyState.W) translate += moveForward;
+                if (keyState.S) translate -= moveForward;
+                if (keyState.A) translate -= moveRight;
+                if (keyState.D) translate += moveRight;
+                if (keyState.Q) translate += Vector3::Up;
+                if (keyState.E) translate -= Vector3::Up;
+
+                position += translate * speed;
+                target = position + forward() * distance;
             }
 
-            if (mouseState.leftButton)
+            // Orbit around the focus target while holding Alt + left button.
+            if (alt && mouseState.leftButton)
             {
-                rotate.x = float(dragPosX - mouseState.x) * 0.005f;
-                rotate.y = float(dragPosY - mouseState.y) * 0.005f;
+                yaw += dx * kLookSensitivity;
+                pitch -= dy * kLookSensitivity;
+                pitch = (pitch < -kMaxPitch) ? -kMaxPitch : (pitch > kMaxPitch ? kMaxPitch : pitch);
+
+                position = target - forward() * distance;
             }
 
-            if (keyState.W) translate.z -= 0.45f * elapsedSec;
-            if (keyState.S) translate.z += 0.45f * elapsedSec;
-            if (keyState.A) translate.x -= 0.45f * elapsedSec;
-            if (keyState.D) translate.x += 0.45f * elapsedSec;
-            if (keyState.Q) translate.y += 0.45f * elapsedSec;
-            if (keyState.E) translate.y -= 0.45f * elapsedSec;
+            // Mouse wheel zoom (dolly along the view direction).
+            const int wheel = mouseState.scrollWheelValue - lastScrollWheel;
+            lastScrollWheel = mouseState.scrollWheelValue;
+            if (wheel != 0)
+            {
+                const float notches = float(wheel) / 120.0f;
+                const float factor = shift ? kShiftMultiplier : 1.0f;
+                position += forward() * (notches * kZoomStep * factor);
+                distance = std::max(kMinDistance, (target - position).Length());
+            }
 
-
-            Vector3 localDir = Vector3::Transform(translate, rotation);
-            params.translation += localDir * getTranslationSpeed();
-            params.polar += XMConvertToRadians(getRotationSpeed() * rotate.x);
-            params.azimuthal += XMConvertToRadians(getRotationSpeed() * rotate.y);
+            // F focuses the camera on the origin.
+            if (keyState.F && !prevFKey)
+            {
+                target = Vector3::Zero;
+                distance = 10.0f;
+                position = target - forward() * distance;
+            }
+            prevFKey = keyState.F;
         }
-            
-        // Updates camera view 
 
-        Quaternion rotation_polar = Quaternion::CreateFromAxisAngle(Vector3(0.0f, 1.0f, 0.0f), params.polar);
-        Quaternion rotation_azimuthal = Quaternion::CreateFromAxisAngle(Vector3(1.0f, 0.0f, 0.0f), params.azimuthal);
-        rotation = rotation_azimuthal * rotation_polar;
-        position = params.translation; 
-
-        Quaternion invRot;
-        rotation.Inverse(invRot);
-
-        view = Matrix::CreateFromQuaternion(invRot);
-        view.Translation(Vector3::Transform(-position, invRot));
-
-        camera = Matrix::CreateFromQuaternion(rotation);
-        camera.Translation(position);
+        updateView();
     }
 
     dragPosX = mouseState.x;
     dragPosY = mouseState.y;
-}
-
-void ModuleCamera::serialize(Json& obj) const
-{
-    Json::object jsonObj;
-    jsonObj["polar"] = params.polar;
-    jsonObj["azimuthal"] = params.azimuthal;
-    jsonObj["translation"] = serializeVector3(params.translation);
-
-    obj = std::move(jsonObj);
-}
-
-void ModuleCamera::deserialize(const Json& obj)
-{
-    params.polar = float(obj["polar"].number_value());
-    params.azimuthal = float(obj["azimuthal"].number_value());
-    params.translation = deserializeVector3(obj["translation"]);
 }
 
 Matrix ModuleCamera::getPerspectiveProj(float aspect) const
