@@ -7,6 +7,8 @@ shader descriptors, debug draw, ImGui) and comes with a texture-viewer demo plus
 five self-contained exercises that go from "clear the screen" to rendering a
 glTF model with an interactive transform gizmo.
 
+Github repository link: https://github.com/CarrotCake002/MasterEngine
+
 ## Features
 
 - **Modular D3D12 engine**
