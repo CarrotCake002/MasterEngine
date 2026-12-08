@@ -17,21 +17,18 @@ ModuleResources::~ModuleResources()
 }
 
 
-bool ModuleResources::init()
+void ModuleResources::init()
 {
     ModuleD3D12* d3d12   = app->getD3D12();
     ID3D12Device4* device = d3d12->getDevice();
 
-    bool ok = SUCCEEDED(device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&commandAllocator)));
-    ok = ok && SUCCEEDED(device->CreateCommandList1(0, D3D12_COMMAND_LIST_TYPE_DIRECT, D3D12_COMMAND_LIST_FLAG_NONE, IID_PPV_ARGS(&commandList)));
-    ok = ok && SUCCEEDED(commandList->Reset(commandAllocator.Get(), nullptr));
-
-    return ok;
+    device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&commandAllocator));
+    device->CreateCommandList1(0, D3D12_COMMAND_LIST_TYPE_DIRECT, D3D12_COMMAND_LIST_FLAG_NONE, IID_PPV_ARGS(&commandList));
+    commandList->Reset(commandAllocator.Get(), nullptr);
 }
 
-bool ModuleResources::cleanUp()
+void ModuleResources::cleanUp()
 {
-    return true;
 }
 
 ComPtr<ID3D12Resource> ModuleResources::createUploadBuffer(size_t size, const char* name)
@@ -127,13 +124,10 @@ ComPtr<ID3D12Resource> ModuleResources::createDefaultTexture2D(DXGI_FORMAT forma
     ComPtr<ID3D12Resource> texture = nullptr;
 
     CD3DX12_HEAP_PROPERTIES heapProps = CD3DX12_HEAP_PROPERTIES(D3D12_HEAP_TYPE_DEFAULT);
-    bool ok = SUCCEEDED(device->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COMMON, nullptr, IID_PPV_ARGS(&texture)));
+    device->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COMMON, nullptr, IID_PPV_ARGS(&texture));
 
-    if (ok)
-    {
-        std::wstring convertStr(name, name + strlen(name));
-        texture->SetName(convertStr.c_str());
-    }
+    std::wstring convertStr(name, name + strlen(name));
+    texture->SetName(convertStr.c_str());
 
     return texture;
 }
@@ -182,58 +176,35 @@ ComPtr<ID3D12Resource> ModuleResources::createTextureFromImage(const ScratchImag
     ModuleD3D12* d3d12 = app->getD3D12();
     ID3D12Device2* device = d3d12->getDevice();
 
-    ComPtr<ID3D12Resource> texture;
     const TexMetadata& metaData = image.GetMetadata();
 
     _ASSERTE(metaData.dimension == TEX_DIMENSION_TEXTURE2D);
 
-    if (metaData.dimension == TEX_DIMENSION_TEXTURE2D)
-    {
-        ID3D12Resource* texturePtr = nullptr;
-        bool ok = SUCCEEDED(CreateTexture(device, metaData, &texturePtr));
+    ID3D12Resource* texturePtr = nullptr;
+    CreateTexture(device, metaData, &texturePtr);
+    ComPtr<ID3D12Resource> texture = texturePtr;
+    texturePtr->Release();
 
-        ComPtr<ID3D12Resource> upload;
-        if (ok)
-        {
-            texture = texturePtr;
-            texturePtr->Release();
+    ComPtr<ID3D12Resource> upload = createUploadBuffer(GetRequiredIntermediateSize(texture.Get(), 0, UINT(image.GetImageCount())));
 
-            upload = createUploadBuffer(GetRequiredIntermediateSize(texture.Get(), 0, UINT(image.GetImageCount())));
-            ok = upload != nullptr;
-        }
+    std::vector<D3D12_SUBRESOURCE_DATA> subData;
+    subData.reserve(image.GetImageCount());
+    PrepareUpload(device, image.GetImages(), image.GetImageCount(), metaData, subData);
+    UpdateSubresources(commandList.Get(), texture.Get(), upload.Get(), 0, 0, UINT(image.GetImageCount()), subData.data());
 
-        if (ok)
-        {
-            std::vector<D3D12_SUBRESOURCE_DATA> subData;
-            subData.reserve(image.GetImageCount());
+    CD3DX12_RESOURCE_BARRIER barrier = CD3DX12_RESOURCE_BARRIER::Transition(texture.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+    commandList->ResourceBarrier(1, &barrier);
+    commandList->Close();
 
-            ok = SUCCEEDED(PrepareUpload(device, image.GetImages(), image.GetImageCount(), metaData, subData));
+    ID3D12CommandList* commandLists[] = { commandList.Get() };
+    ID3D12CommandQueue* queue = d3d12->getDrawCommandQueue();
+    queue->ExecuteCommandLists(UINT(std::size(commandLists)), commandLists);
+    d3d12->flush();
+    commandAllocator->Reset();
+    commandList->Reset(commandAllocator.Get(), nullptr);
 
-            ok = ok && UpdateSubresources(commandList.Get(), texture.Get(), upload.Get(), 0, 0, UINT(image.GetImageCount()), subData.data()) != 0;
-        }
-
-        if(ok)
-        {
-            CD3DX12_RESOURCE_BARRIER barrier = CD3DX12_RESOURCE_BARRIER::Transition(texture.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-            commandList->ResourceBarrier(1, &barrier);
-            commandList->Close();
-
-            ID3D12CommandList* commandLists[] = { commandList.Get() };
-            ID3D12CommandQueue* queue = d3d12->getDrawCommandQueue();
-
-            queue->ExecuteCommandLists(UINT(std::size(commandLists)), commandLists);
-
-            d3d12->flush();
-
-            commandAllocator->Reset();
-            ok = SUCCEEDED(commandList->Reset(commandAllocator.Get(), nullptr));
-
-            texture->SetName(std::wstring(name, name + strlen(name)).c_str());
-            return texture;
-        }
-    }
-
-    return ComPtr<ID3D12Resource>();
+    texture->SetName(std::wstring(name, name + strlen(name)).c_str());
+    return texture;
 }
 
 ComPtr<ID3D12Resource> ModuleResources::createRenderTarget(DXGI_FORMAT format, size_t width, size_t height, size_t arraySize, size_t mipLevels, 

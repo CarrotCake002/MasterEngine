@@ -20,9 +20,9 @@ public:
 	Application(int argc, wchar_t** argv, void* hWnd);
 	~Application();
 
-	bool         init();
+	void         init();
 	void         update();
-	bool         cleanUp();
+	void         cleanUp();
 
     
     float                       getFPS() const { return 1000.0f * float(MAX_FPS_TICKS) / tickSum; }

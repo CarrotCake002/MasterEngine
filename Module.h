@@ -15,9 +15,8 @@ public:
 
     }
 
-	virtual bool init() 
+	virtual void init()
 	{
-		return true; 
 	}
 
 	virtual void update()
@@ -36,8 +35,7 @@ public:
     {
     }
 
-    virtual bool cleanUp()
-	{ 
-		return true; 
+    virtual void cleanUp()
+	{
 	}
 };

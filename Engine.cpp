@@ -156,12 +156,7 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 
    app = new Application(__argc, __wargv, hWnd);
 
-   if(!app->init())
-   {
-       delete app;
-
-       return FALSE;
-   }
+   app->init();
 
    if (g_autoCloseMs)
        g_autoCloseDeadline = GetTickCount64() + g_autoCloseMs;

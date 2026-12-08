@@ -59,8 +59,8 @@ public:
     ModuleD3D12(HWND hWnd);
     ~ModuleD3D12();
 
-    bool                                init() override;
-    bool                                cleanUp() override;
+    void                                init() override;
+    void                                cleanUp() override;
 
     void                                preRender() override;
     void                                postRender() override;
@@ -106,13 +106,13 @@ private:
 private:
 
     void enableDebugLayer();
-    bool createFactory();
-    bool createDevice(bool useWarp);
-    bool setupInfoQueue();
-    bool createDrawCommandQueue();
-    bool createSwapChain();
-    bool createRenderTargets();
-    bool createDepthStencil();
-    bool createCommandAllocator();
-    bool createDrawFence();
+    void createFactory();
+    void createDevice(bool useWarp);
+    void setupInfoQueue();
+    void createDrawCommandQueue();
+    void createSwapChain();
+    void createRenderTargets();
+    void createDepthStencil();
+    void createCommandAllocator();
+    void createDrawFence();
 };

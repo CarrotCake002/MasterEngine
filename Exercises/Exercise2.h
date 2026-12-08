@@ -12,12 +12,12 @@ class Exercise2 : public Module
     ComPtr<ID3D12PipelineState> pso;
 public:
 
-    virtual bool init() override;
+    virtual void init() override;
     virtual void render() override;
 
 private:
 
-    bool createVertexBuffer();
-    bool createRootSignature();
-    bool createPSO();
+    void createVertexBuffer();
+    void createRootSignature();
+    void createPSO();
 };

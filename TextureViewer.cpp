@@ -18,7 +18,7 @@
 #include <algorithm>
 #include <winreg.h>
 
-bool TextureViewer::init(void)
+void TextureViewer::init(void)
 {
     initVertexBuffer();
     initRootSignature();
@@ -27,8 +27,6 @@ bool TextureViewer::init(void)
     initDebugDraw();
     initImgui();
     initSystemInfo();
-
-    return true;
 }
 
 void TextureViewer::initVertexBuffer(void)
@@ -128,11 +126,9 @@ void TextureViewer::initSystemInfo(void)
     cpuCores = sysInfo.dwNumberOfProcessors;
 }
 
-bool TextureViewer::cleanUp(void)
+void TextureViewer::cleanUp(void)
 {
     imgui.reset();
-
-    return true;
 }
 
 void TextureViewer::render(void)

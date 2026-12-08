@@ -48,16 +48,12 @@ Application::~Application()
     }
 }
  
-bool Application::init()
+void Application::init()
 {
-	bool ret = true;
-
-	for(auto it = modules.begin(); it != modules.end() && ret; ++it)
-		ret = (*it)->init();
+	for(auto it = modules.begin(); it != modules.end(); ++it)
+		(*it)->init();
 
     lastMilis = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-
-	return ret;
 }
 
 void Application::update()
@@ -90,12 +86,8 @@ void Application::update()
     }
 }
 
-bool Application::cleanUp()
+void Application::cleanUp()
 {
-	bool ret = true;
-
-	for(auto it = modules.rbegin(); it != modules.rend() && ret; ++it)
-		ret = (*it)->cleanUp();
-
-	return ret;
+	for(auto it = modules.rbegin(); it != modules.rend(); ++it)
+		(*it)->cleanUp();
 }

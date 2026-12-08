@@ -25,15 +25,15 @@ public:
     Exercise5();
     ~Exercise5();
 
-    virtual bool init() override;
-    virtual bool cleanUp() override;
+    virtual void init() override;
+    virtual void cleanUp() override;
     virtual void preRender() override;
     virtual void render() override;
 
 private:
 
     void imGuiCommands();
-    bool createRootSignature();
-    bool createPSO();
-    bool loadModel();
+    void createRootSignature();
+    void createPSO();
+    void loadModel();
 };

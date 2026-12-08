@@ -20,7 +20,7 @@ public:
     ~TextureViewer() = default;
 
     // init
-    bool init(void);
+    void init(void);
     void initVertexBuffer(void);
     void initRootSignature(void);
     void initPipelineState(void);
@@ -31,7 +31,7 @@ public:
 
     // render
     void render(void);
-    bool cleanUp(void);
+    void cleanUp(void);
 
     // Commands
     void resetCommands(void);

@@ -22,15 +22,15 @@ class Exercise4 : public Module
 
 public:
 
-    virtual bool init() override;
-    virtual bool cleanUp() override;
+    virtual void init() override;
+    virtual void cleanUp() override;
     virtual void preRender() override;
     virtual void render() override;
 
 private:
 
-    bool createVertexBuffer(void* bufferData, unsigned bufferSize, unsigned stride);
-    bool createRootSignature();
-    bool createPSO();
+    void createVertexBuffer(void* bufferData, unsigned bufferSize, unsigned stride);
+    void createRootSignature();
+    void createPSO();
 
 };

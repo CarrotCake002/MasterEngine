@@ -1,7 +1,7 @@
 #include "Globals.h"
 #include "D3D12Module.h"
 
-bool D3D12Module::init()
+void D3D12Module::init()
 {
 	enableDebugLayer();
 	initDevice();
@@ -13,7 +13,6 @@ bool D3D12Module::init()
 	initImgui();
 
 	commandList->Close();
-	return true;
 }
 
 void D3D12Module::enableDebugLayer(void) {
@@ -210,11 +209,10 @@ void D3D12Module::WaitForFence(void) {
 	}
 }
 
-bool D3D12Module::cleanUp()
+void D3D12Module::cleanUp()
 {
 	WaitForGPU();
 	CloseHandle(fenceEvent);
-	return true;
 }
 
 void D3D12Module::CreateUploadBuffer(void* src, UINT size) {

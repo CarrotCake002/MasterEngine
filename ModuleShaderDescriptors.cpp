@@ -18,7 +18,7 @@ ModuleShaderDescriptors::~ModuleShaderDescriptors()
     _ASSERTE(handles.getFreeCount() == handles.getSize());
 }
 
-bool ModuleShaderDescriptors::init()
+void ModuleShaderDescriptors::init()
 {
     ModuleD3D12* d3d12 = app->getD3D12();
     ID3D12Device2* device = d3d12->getDevice();
@@ -36,8 +36,6 @@ bool ModuleShaderDescriptors::init()
 
     gpuStart = heap->GetGPUDescriptorHandleForHeapStart();
     cpuStart = heap->GetCPUDescriptorHandleForHeapStart();
-
-    return true;
 }
 
 void ModuleShaderDescriptors::preRender()

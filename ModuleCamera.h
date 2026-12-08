@@ -35,7 +35,7 @@ class ModuleCamera : public Module
 
 public:
 
-    bool init() override;
+    void init() override;
     void update() override;
 
     void setEnable(bool flag) { enabled = flag; }

@@ -17,7 +17,7 @@ public:
 	~D3D12Module() = default;
 
 	// init
-	bool init(void);
+	void init(void);
 	void initDevice(void);
 	void initCommands(void);
 	void initSwapChain(void);
@@ -30,7 +30,7 @@ public:
 	void enableDebugLayer(void);
 
 	void update(void);
-	bool cleanUp(void);
+	void cleanUp(void);
 
 	// Commands
 	void resetCommands(void);

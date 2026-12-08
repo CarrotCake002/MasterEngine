@@ -13,7 +13,7 @@ ModuleSamplers::~ModuleSamplers()
 {
 }
 
-bool ModuleSamplers::init() 
+void ModuleSamplers::init()
 {
     ModuleD3D12* d3d12 = app->getD3D12();
     ID3D12Device2* device = d3d12->getDevice();
@@ -78,11 +78,8 @@ bool ModuleSamplers::init()
     {
         device->CreateSampler(&samplers[i], CD3DX12_CPU_DESCRIPTOR_HANDLE(cpuStart, i, descriptorSize));
     }
-  
-    return true;
 }
 
-bool ModuleSamplers::cleanUp() 
+void ModuleSamplers::cleanUp()
 {
-    return true;
 }

@@ -14,7 +14,7 @@ public:
     ModuleShaderDescriptors();
     ~ModuleShaderDescriptors();
 
-    bool init() override;
+    void init() override;
     void preRender() override;
 
     ID3D12DescriptorHeap* getHeap() { return heap.Get(); }

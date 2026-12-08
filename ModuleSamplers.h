@@ -19,8 +19,8 @@ public:
     ModuleSamplers();
     ~ModuleSamplers();
 
-    bool init() override;
-    bool cleanUp() override;
+    void init() override;
+    void cleanUp() override;
 
     D3D12_CPU_DESCRIPTOR_HANDLE getCPUHandle(Type type) const
     {

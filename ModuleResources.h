@@ -36,9 +36,9 @@ public:
     ModuleResources();
     ~ModuleResources();
 
-    bool init() override;
+    void init() override;
     void preRender() override;
-    bool cleanUp() override;
+    void cleanUp() override;
 
     ComPtr<ID3D12Resource> createUploadBuffer(const void* data, size_t size, const char* name = nullptr);
     ComPtr<ID3D12Resource> createDefaultBuffer(const void* data, size_t size, const char* name = nullptr);

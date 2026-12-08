@@ -20,7 +20,7 @@ namespace
     constexpr float kMaxPitch         = 1.55334f; // ~89 degrees
 }
 
-bool ModuleCamera::init()
+void ModuleCamera::init()
 {
     position = Vector3(0.0f, 0.0f, 10.0f);
     target = Vector3::Zero;
@@ -31,8 +31,6 @@ bool ModuleCamera::init()
     updateView();
 
     lastMilis = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-
-    return true;
 }
 
 Vector3 ModuleCamera::forward() const

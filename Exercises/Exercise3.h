@@ -15,12 +15,12 @@ class Exercise3 : public Module
     Matrix                          mvp;
 public:
 
-    virtual bool init() override;
+    virtual void init() override;
     virtual void render() override;
 
 private:
 
-    bool createVertexBuffer(void* bufferData, unsigned bufferSize, unsigned stride);
-    bool createRootSignature();
-    bool createPSO();
+    void createVertexBuffer(void* bufferData, unsigned bufferSize, unsigned stride);
+    void createRootSignature();
+    void createPSO();
 };

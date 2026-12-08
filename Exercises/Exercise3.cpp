@@ -11,7 +11,7 @@
 #include <d3dcompiler.h>
 #include "d3dx12.h"
 
-bool Exercise3::init() 
+void Exercise3::init() 
 {
     struct Vertex
     {
@@ -25,18 +25,13 @@ bool Exercise3::init()
         Vector3(1.0f, -1.0f, 0.0f)    // 2
     };  
     
-    bool ok = createVertexBuffer(&vertices[0], sizeof(vertices), sizeof(Vertex));
-    ok = ok && createRootSignature();
-    ok = ok && createPSO();
+    createVertexBuffer(&vertices[0], sizeof(vertices), sizeof(Vertex));
+    createRootSignature();
+    createPSO();
 
-    if (ok)
-    {
-        ModuleD3D12* d3d12 = app->getD3D12();
+    ModuleD3D12* d3d12 = app->getD3D12();
 
-        debugDrawPass = std::make_unique<DebugDrawPass>(d3d12->getDevice(), d3d12->getDrawCommandQueue(), false);
-    }
-
-    return true;
+    debugDrawPass = std::make_unique<DebugDrawPass>(d3d12->getDevice(), d3d12->getDrawCommandQueue(), false);
 }
 
 void Exercise3::render()
@@ -97,29 +92,21 @@ void Exercise3::render()
     barrier = CD3DX12_RESOURCE_BARRIER::Transition(d3d12->getBackBuffer(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
     commandList->ResourceBarrier(1, &barrier);
 
-    if(SUCCEEDED(commandList->Close()))
-    {
-        ID3D12CommandList* commandLists[] = { commandList };
-        d3d12->getDrawCommandQueue()->ExecuteCommandLists(UINT(std::size(commandLists)), commandLists);
-    }
+    commandList->Close();
+    ID3D12CommandList* commandLists[] = { commandList };
+    d3d12->getDrawCommandQueue()->ExecuteCommandLists(UINT(std::size(commandLists)), commandLists);
 }
 
-bool Exercise3::createVertexBuffer(void* bufferData, unsigned bufferSize, unsigned stride)
+void Exercise3::createVertexBuffer(void* bufferData, unsigned bufferSize, unsigned stride)
 {
     ModuleResources* resources = app->getResources();
 
     vertexBuffer = resources->createDefaultBuffer(bufferData, bufferSize, "Triangle");
-    bool ok = vertexBuffer;
 
-    if (ok)
-    {
-        vertexBufferView = { vertexBuffer->GetGPUVirtualAddress(), bufferSize, stride };
-    }
-
-    return ok;
+    vertexBufferView = { vertexBuffer->GetGPUVirtualAddress(), bufferSize, stride };
 }
 
-bool Exercise3::createRootSignature()
+void Exercise3::createRootSignature()
 {
     CD3DX12_ROOT_SIGNATURE_DESC rootSignatureDesc;
     CD3DX12_ROOT_PARAMETER rootParameters[1];
@@ -129,20 +116,12 @@ bool Exercise3::createRootSignature()
 
     ComPtr<ID3DBlob> rootSignatureBlob;
 
-    if (FAILED(D3D12SerializeRootSignature(&rootSignatureDesc, D3D_ROOT_SIGNATURE_VERSION_1, &rootSignatureBlob, nullptr)))
-    {
-        return false;
-    }
+    D3D12SerializeRootSignature(&rootSignatureDesc, D3D_ROOT_SIGNATURE_VERSION_1, &rootSignatureBlob, nullptr);
 
-    if (FAILED(app->getD3D12()->getDevice()->CreateRootSignature(0, rootSignatureBlob->GetBufferPointer(), rootSignatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignature))))
-    {
-        return false;
-    }
-
-    return true;
+    app->getD3D12()->getDevice()->CreateRootSignature(0, rootSignatureBlob->GetBufferPointer(), rootSignatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
 }
 
-bool Exercise3::createPSO()
+void Exercise3::createPSO()
 {
     D3D12_INPUT_ELEMENT_DESC inputLayout[] = {{"MY_POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0}};
 
@@ -165,5 +144,5 @@ bool Exercise3::createPSO()
     psoDesc.NumRenderTargets = 1;                                                                   // we are only binding one render target
 
     // create the pso
-    return SUCCEEDED(app->getD3D12()->getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pso)));
+    app->getD3D12()->getDevice()->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&pso));
 }
