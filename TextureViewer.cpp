@@ -15,6 +15,9 @@
 
 #include <imgui.h>
 
+#include <algorithm>
+#include <winreg.h>
+
 bool TextureViewer::init(void)
 {
     initVertexBuffer();
@@ -23,6 +26,7 @@ bool TextureViewer::init(void)
     initTexture();
     initDebugDraw();
     initImgui();
+    initSystemInfo();
 
     return true;
 }
@@ -105,6 +109,23 @@ void TextureViewer::initImgui(void)
     ModuleD3D12* d3d12 = app->getD3D12();
 
     imgui = std::make_unique<ImGuiPass>(d3d12->getDevice(), d3d12->getHWnd());
+}
+
+void TextureViewer::initSystemInfo(void)
+{
+    HKEY hKey;
+    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", 0, KEY_READ, &hKey) == ERROR_SUCCESS)
+    {
+        char value[256] = {};
+        DWORD size = sizeof(value);
+        if (RegQueryValueExA(hKey, "ProcessorNameString", nullptr, nullptr, reinterpret_cast<LPBYTE>(value), &size) == ERROR_SUCCESS)
+            cpuName = value;
+        RegCloseKey(hKey);
+    }
+
+    SYSTEM_INFO sysInfo = {};
+    GetSystemInfo(&sysInfo);
+    cpuCores = sysInfo.dwNumberOfProcessors;
 }
 
 bool TextureViewer::cleanUp(void)
@@ -232,12 +253,26 @@ void TextureViewer::renderDebugDraw(void)
 
 void TextureViewer::renderImGui(void)
 {
-    ImGui::SetNextWindowSize(ImVec2(300, 200), ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2(380, 320), ImGuiCond_FirstUseEver);
     ImGui::Begin("Texture Viewer Options");
+
     ImGui::Text("FPS: %.1f", app->getFPS());
+    ImGui::Text("Frame time: %.2f ms", float(app->getElapsedMilis()));
+
+    const float fps = 1000.0f / std::max(1.0f, float(app->getElapsedMilis()));
+    fpsHistory[fpsHistoryIndex % 128] = fps;
+    fpsHistoryIndex++;
+    ImGui::PlotLines("Framerate", fpsHistory, 128, fpsHistoryIndex % 128, nullptr, 0.0f, 200.0f, ImVec2(0, 80));
+
+    ImGui::Text("CPU: %s (%u cores)", cpuName.c_str(), cpuCores);
+    ImGui::Text("GPU: %s", app->getD3D12()->getGPUName().c_str());
+
+    ImGui::Separator();
+
     ImGui::Checkbox("Show grid", &showGrid);
     ImGui::Checkbox("Show axis", &showAxis);
     ImGui::Combo("Sampler", &sampler, "Linear/Wrap\0Point/Wrap\0Linear/Clamp\0Point/Clamp", ModuleSamplers::COUNT);
+
     ImGui::End();
 
     ImGuiIO& io = ImGui::GetIO();

@@ -27,6 +27,7 @@ public:
     void initTexture(void);
     void initDebugDraw(void);
     void initImgui(void);
+    void initSystemInfo(void);
 
     // render
     void render(void);
@@ -69,6 +70,12 @@ private:
     bool showAxis = true;
     bool showGrid = true;
     int  sampler = int(ModuleSamplers::LINEAR_WRAP);
+
+    // Diagnostics
+    float       fpsHistory[128] = {};
+    int         fpsHistoryIndex = 0;
+    std::string cpuName;
+    unsigned    cpuCores = 0;
 
     QuadVertex vertices[QUAD_VERTEX_COUNT] = {
         { Vector3(-1.0f, -1.0f, 0.0f),  Vector2(-0.2f, 1.2f) },

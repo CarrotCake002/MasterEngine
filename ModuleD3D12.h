@@ -5,6 +5,7 @@
 #include <dxgi1_6.h>
 #include <cstdint>
 #include <chrono>
+#include <string>
 
 //-----------------------------------------------------------------------------
 // ModuleD3D12 manages the Direct3D 12 graphics device and swap chain.
@@ -21,6 +22,7 @@ private:
     ComPtr<IDXGIFactory6>               factory;
     ComPtr<IDXGIAdapter4>               adapter;
     ComPtr<ID3D12Device5>               device;
+    std::string                         gpuName;
 
     ComPtr<IDXGISwapChain4>             swapChain;
     ComPtr<ID3D12DescriptorHeap>        rtDescriptorHeap;
@@ -70,6 +72,7 @@ public:
     HWND                                getHWnd()             { return hWnd; }
     IDXGISwapChain4*                    getSwapChain()        { return swapChain.Get();  }
     ID3D12Device5*                      getDevice()           { return device.Get(); }
+    const std::string&                  getGPUName() const    { return gpuName; }
     ID3D12GraphicsCommandList*          getCommandList()      { return commandList.Get(); }
     ID3D12CommandAllocator*             getCommandAllocator() { return commandAllocators[currentBackBufferIdx].Get(); }
     ID3D12Resource*                     getBackBuffer()       { return backBuffers[currentBackBufferIdx].Get(); }
